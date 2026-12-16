@@ -50,6 +50,8 @@ import PatrollingGuard from "./components/PatrollingGuard";
 import PedestrianNPC from "./components/PedestrianNPC";
 import UncleFollower from "./components/UncleFollower";
 import NatureAmbienceAudio from "./components/NatureAmbienceAudio";
+import VijayanagaraIntroCutscene from "./components/VijayanagaraIntroCutscene";
+import Animated3DPlayer, { PlayerFacingDirection } from "./components/Animated3DPlayer";
 import TempleWallInspectionController from "./components/TempleWallInspectionController";
 
 // Visual scale for player character (enlarged for prominent, clear hero presence)
@@ -70,6 +72,7 @@ export default function VijayanagaraGameScreen() {
   const [scene, setScene] = useState<VijayanagaraSceneType>("anegundi_river_crossing");
   const [playerPos, setPlayerPos] = useState({ x: 50.0, y: 82.0 });
   const [facingLeft, setFacingLeft] = useState(false);
+  const [playerDirection, setPlayerDirection] = useState<PlayerFacingDirection>("front");
   const [isWalking, setIsWalking] = useState(false);
   const [walkPhase, setWalkPhase] = useState(0);
 
@@ -418,22 +421,16 @@ export default function VijayanagaraGameScreen() {
     }
   }, [scene]);
 
-  // Intro narration for Vijayanagara Empire (Stage 1: 1336 AD)
+  // Intro animated cutscene for Vijayanagara Empire (Stage 1: 1336 AD)
+  const [showIntroCutscene, setShowIntroCutscene] = useState(false);
   const hasPlayedIntroNarrationRef = useRef(false);
   useEffect(() => {
     if (!isLoading && scene === "anegundi_river_crossing" && !hasPlayedIntroNarrationRef.current) {
       hasPlayedIntroNarrationRef.current = true;
-      const introText =
-        "The year is 1336 AD. On the banks of the Tungabhadra river stands Anegundi — the seat of a new empire, Vijayanagara, ruled by two brothers, Harihara I and Bukka Raya I.\n\nYou are a historian from the year 2026. A time machine has brought you here — but no one in this era can ever know that truth. Reveal it, and the consequences will be far worse than disbelief.";
       const timer = setTimeout(() => {
         setShowOpeningAtmosphere(false);
-        void playNarration(introText, {
-          audioUrl: "/vijayanagara_intro_narration.wav",
-          speaker: "ratan",
-          pace: 0.88,
-          language_code: "en-IN",
-        });
-      }, 2500);
+        setShowIntroCutscene(true);
+      }, 600);
       return () => clearTimeout(timer);
     }
   }, [isLoading, scene]);
@@ -1557,8 +1554,17 @@ export default function VijayanagaraGameScreen() {
         const moving = dx !== 0 || dy !== 0;
         setIsWalking(moving);
 
-        if (dx < 0) setFacingLeft(true);
-        if (dx > 0) setFacingLeft(false);
+        if (dx < 0) {
+          setFacingLeft(true);
+          setPlayerDirection("left");
+        } else if (dx > 0) {
+          setFacingLeft(false);
+          setPlayerDirection("right");
+        } else if (dy < 0) {
+          setPlayerDirection("back");
+        } else if (dy > 0) {
+          setPlayerDirection("front");
+        }
 
         if (moving) {
           localWalkTimer += 0.25;
@@ -2851,14 +2857,11 @@ export default function VijayanagaraGameScreen() {
               transform: `scale(${depthScale}) rotate(${walkSway}deg) translateY(${walkBob}px)`,
             }}
           >
-            <img
-              src="/player.png"
-              alt="Player Character"
-              className="w-20 h-28 object-contain object-bottom drop-shadow-[0_8px_12px_rgba(0,0,0,0.9)]"
-              style={{
-                transform: facingLeft ? "scaleX(-1)" : "scaleX(1)",
-                imageRendering: "pixelated",
-              }}
+            <Animated3DPlayer
+              direction={playerDirection}
+              isWalking={isWalking}
+              windStrength={scene === "anegundi_river_crossing" ? 1.2 : 0.85}
+              className="w-24 h-32"
             />
           </div>
         </div>
@@ -4300,6 +4303,13 @@ export default function VijayanagaraGameScreen() {
 
         {/* --- NARRATOR SUBTITLE OVERLAY (Hidden on Battle of Talikota Aftermath or Captured Screen) --- */}
         {!showStage4SuccessModal && !showStage4FailModal && <NarratorSubtitle />}
+
+        {/* --- OPENING ANIMATED CUTSCENE (STAGE 1: 1336 AD) --- */}
+        <VijayanagaraIntroCutscene
+          isOpen={showIntroCutscene}
+          isMuted={isMusicMuted}
+          onComplete={() => setShowIntroCutscene(false)}
+        />
 
         {/* Stone Chariot Entry specific YouTube Background Music (2 mins max) */}
         {scene === "stone_chariot_entry" && (
