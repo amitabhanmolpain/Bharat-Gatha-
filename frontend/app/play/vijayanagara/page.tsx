@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { 
+import {
   setStage1Complete, setStage2Complete, setStage3Complete, setStage4Complete,
   setHasRecruitedHistorian,
   setHasVidyaranyaBlessing, setHasMetVidyaranya, setIsChowkaBaraComplete,
@@ -49,6 +49,7 @@ import AnimatedAnimal from "./components/AnimatedAnimal";
 import PatrollingGuard from "./components/PatrollingGuard";
 import PedestrianNPC from "./components/PedestrianNPC";
 import UncleFollower from "./components/UncleFollower";
+import NatureAmbienceAudio from "./components/NatureAmbienceAudio";
 import TempleWallInspectionController from "./components/TempleWallInspectionController";
 
 // Visual scale for player character (enlarged for prominent, clear hero presence)
@@ -152,7 +153,7 @@ export default function VijayanagaraGameScreen() {
           const unlock = () => {
             if (mahanavamiAudioRef.current && scene === "mahanavami_celebration" && !isMusicMuted && !showStage4SuccessModal) {
               mahanavamiAudioRef.current.volume = 0.18;
-              mahanavamiAudioRef.current.play().catch(() => {});
+              mahanavamiAudioRef.current.play().catch(() => { });
             }
             window.removeEventListener("pointerdown", unlock);
             window.removeEventListener("keydown", unlock);
@@ -175,7 +176,7 @@ export default function VijayanagaraGameScreen() {
   const [showMerchantDialogue, setShowMerchantDialogue] = useState(false);
   const [activeMerchantId, setActiveMerchantId] = useState<number | null>(null);
   const [merchantSpeechText, setMerchantSpeechText] = useState("");
-  const [merchantOptions, setMerchantOptions] = useState<Array<{id: number, text: string}>>([]);
+  const [merchantOptions, setMerchantOptions] = useState<Array<{ id: number, text: string }>>([]);
   const [merchantAudioUrl, setMerchantAudioUrl] = useState<string | undefined>(undefined);
 
   // Jolly Bhai Companion State
@@ -214,7 +215,7 @@ export default function VijayanagaraGameScreen() {
   const [hasShoeClue, setHasShoeClue] = useState(false);
   const [pendingShoeSequence, setPendingShoeSequence] = useState(false);
   const [showShoeUnlockModal, setShowShoeUnlockModal] = useState(false);
-  
+
   // Musical Pillars Sequence State
   const [musicalPillarsSequenceState, setMusicalPillarsSequenceState] = useState<"idle" | "genie_activating" | "genie_hint" | "time_coin_reveal" | "time_coin_unlocked" | "completed">("idle");
   const [showTimeCoinUnlockModal, setShowTimeCoinUnlockModal] = useState(false);
@@ -264,7 +265,7 @@ export default function VijayanagaraGameScreen() {
   // =========================================================================
   useEffect(() => {
     if (scene !== "toymaker_stall" && scene !== "mahanavami_celebration") return;
-    
+
     const interval = setInterval(() => {
       setGuardPos(prev => {
         let newX = prev.x + (0.5 * guardDirectionRef.current);
@@ -277,7 +278,7 @@ export default function VijayanagaraGameScreen() {
       setGuardFacingLeft(guardDirectionRef.current === -1);
       setGuardFrame(prev => (prev % 3) + 1);
     }, 200);
-    
+
     return () => clearInterval(interval);
   }, [scene]);
 
@@ -358,7 +359,7 @@ export default function VijayanagaraGameScreen() {
             }
             if (parsed.hasHazaraRamaDiscovery !== undefined) setHasHazaraRamaDiscovery(parsed.hasHazaraRamaDiscovery);
             if (parsed.hasMusicianWarning !== undefined) setHasMusicianWarning(parsed.hasMusicianWarning);
-            
+
             // Stage 4 Loaded Properties
             if (parsed.isFestivalSceneRestored !== undefined) dispatch(setIsFestivalSceneRestored(parsed.isFestivalSceneRestored));
             if (parsed.hasFinalLedgerFragment !== undefined) dispatch(setHasFinalLedgerFragment(parsed.hasFinalLedgerFragment));
@@ -457,9 +458,9 @@ export default function VijayanagaraGameScreen() {
         "Welcome to the Vittala Temple in Raja Krishnadevaraya's time, the golden period of Vijayanagara. Now find out all the ledgers in this time period before the guards catch you";
       const timer = setTimeout(() => {
         setShowStage3OpeningBanner(false);
-        playNarration(text, { 
-          speaker: "ratan", 
-          pace: 0.88, 
+        playNarration(text, {
+          speaker: "ratan",
+          pace: 0.88,
           language_code: "en-IN"
         }).then((audio) => {
           if (audio) {
@@ -1011,12 +1012,12 @@ export default function VijayanagaraGameScreen() {
       let newX = playerPos.x;
       let newY = playerPos.y;
       let needsRescue = false;
-      
+
       if (playerPos.y < config.minY) { newY = config.minY; needsRescue = true; }
       if (playerPos.y > config.maxY) { newY = config.maxY; needsRescue = true; }
       if (playerPos.x < config.minX) { newX = config.minX; needsRescue = true; }
       if (playerPos.x > config.maxX) { newX = config.maxX; needsRescue = true; }
-      
+
       if (needsRescue) {
         setPlayerPos({ x: newX, y: newY });
       }
@@ -1306,7 +1307,7 @@ export default function VijayanagaraGameScreen() {
             }
           }
         } else if (isNearUncle) {
-setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here seeking to understand the tragic fall of such a magnificent empire.");
+          setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here seeking to understand the tragic fall of such a magnificent empire.");
           setUncleOptions([
             { id: 1, text: "Let us seek the truth together." }
           ]);
@@ -1709,23 +1710,23 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
     }
     // As requested: Immediately trigger Stage 2 completion / Stage 3 redirect
     dispatch(setStage2Complete(true));
-    
+
     setPendingShoeSequence(true);
   };
 
   const startKallappaShoeSequence = () => {
     if (shoeSequenceState !== "idle" && shoeSequenceState !== "completed") return; // Prevent duplicate triggers
     setShoeSequenceState("kallappa_speaking");
-    
+
     // Play Kallappa TTS
     playNarration("The kidnapper left this behind.", { speaker: "ratan", pace: 0.88, language_code: "en-IN" });
-    
+
     setTimeout(() => {
-       setShoeSequenceState("shoe_unlocked");
-       if (typeof soundFx.playItemUnlock === "function") soundFx.playItemUnlock();
-       
-       setHasShoeClue(true);
-       setShowShoeUnlockModal(true);
+      setShoeSequenceState("shoe_unlocked");
+      if (typeof soundFx.playItemUnlock === "function") soundFx.playItemUnlock();
+
+      setHasShoeClue(true);
+      setShowShoeUnlockModal(true);
     }, 500);
   };
 
@@ -1740,7 +1741,7 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
   const handleMusicalPillarsDiscovery = () => {
     if (musicalPillarsSequenceState !== "idle" && musicalPillarsSequenceState !== "completed") return; // Prevent duplicate triggers
     setShowMusicalPillarsModal(false);
-    
+
     // Start sequence
     setMusicalPillarsSequenceState("genie_activating");
     soundFx.playSelect();
@@ -1748,14 +1749,14 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
     setTimeout(() => {
       setMusicalPillarsSequenceState("genie_hint");
       playNarration("Good job you played well", { speaker: "ratan", pace: 0.9, language_code: "en-IN" });
-      
+
       setTimeout(() => {
         setMusicalPillarsSequenceState("time_coin_reveal");
-        
+
         setTimeout(() => {
           setMusicalPillarsSequenceState("time_coin_unlocked");
           soundFx.playItemUnlock();
-          
+
           setShowTimeCoinUnlockModal(true);
         }, 1000);
       }, 3000);
@@ -1812,13 +1813,13 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-[#141210] select-none flex items-center justify-center font-sans">
-      
+
       {/* 2.5D Pixel Game World Viewport */}
-      <div 
+      <div
         className="relative w-full h-full max-w-[1920px] max-h-[1080px] overflow-hidden shadow-2xl transition-transform duration-1000 origin-center"
         style={{ transform: cameraTransform }}
       >
-        
+
         {/* Background Artwork */}
         <img
           src={currentSceneConfig.backgroundImage}
@@ -1829,10 +1830,15 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
         {/* Atmospheric Lighting Gradient */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/25 pointer-events-none"></div>
 
-        {/* --- ANEGUNDI BACKGROUND MUSIC --- */}
+        {/* --- ANEGUNDI BACKGROUND MUSIC & NATURE AMBIENCE --- */}
         {(scene === "anegundi_river_crossing" || scene === "anegundi_old_fort") && (
-          <audio id="anegundi-music" src="/anegundi_music.mp3" loop muted={isMusicMuted} className="hidden pointer-events-none" onCanPlay={(e) => { e.currentTarget.volume = 0.2; e.currentTarget.play().catch(() => {}); }} />
+          <audio id="anegundi-music" src="/anegundi_music.mp3" loop muted={isMusicMuted} className="hidden pointer-events-none" onCanPlay={(e) => { e.currentTarget.volume = 0.2; e.currentTarget.play().catch(() => { }); }} />
         )}
+        <NatureAmbienceAudio
+          enabled={scene === "anegundi_river_crossing"}
+          muted={isMusicMuted}
+          volume={0.22}
+        />
 
         {/* --- STAGE 1 SCENE 1: ANEGUNDI RIVER CROSSING HOTSPOTS --- */}
         {scene === "anegundi_river_crossing" && (
@@ -1840,11 +1846,11 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
             {/* Realistic Sailing Boat in River */}
             <div className="absolute top-[38%] left-0 pointer-events-none z-0 animate-river-sail opacity-90 drop-shadow-2xl">
               <div className="animate-river-bob">
-                <img 
-                  src="/sprite-egyptian-boat-1.png" 
-                  alt="Sailing Boat" 
+                <img
+                  src="/sprite-egyptian-boat-1.png"
+                  alt="Sailing Boat"
                   className="w-24 h-auto object-contain"
-                  style={{ 
+                  style={{
                     imageRendering: "pixelated",
                     filter: "sepia(0.8) hue-rotate(-45deg) brightness(0.55) contrast(1.3) saturate(1.5)"
                   }}
@@ -2046,22 +2052,20 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
 
               {/* Character Sprite with Idle / Speaking Animation */}
               <div
-                className={`relative transition-transform duration-200 group-hover:scale-105 ${
-                  showForeignTravelerDialogue ? "scale-105" : ""
-                }`}
+                className={`relative transition-transform duration-200 group-hover:scale-105 ${showForeignTravelerDialogue ? "scale-105" : ""
+                  }`}
               >
                 <img
                   src={
                     showForeignTravelerDialogue
                       ? (travelerTalkFrame === 1
-                          ? "/portuguese_traveler_talking.png"
-                          : "/portuguese_traveler_idle.png")
+                        ? "/portuguese_traveler_talking.png"
+                        : "/portuguese_traveler_idle.png")
                       : "/portuguese_traveler_idle.png"
                   }
                   alt="Senhor Duarte, Portuguese Traveler"
-                  className={`w-20 h-32 md:w-24 md:h-36 object-contain object-bottom drop-shadow-[0_8px_16px_rgba(0,0,0,0.85)] ${
-                    showForeignTravelerDialogue ? "animate-pulse" : ""
-                  }`}
+                  className={`w-20 h-32 md:w-24 md:h-36 object-contain object-bottom drop-shadow-[0_8px_16px_rgba(0,0,0,0.85)] ${showForeignTravelerDialogue ? "animate-pulse" : ""
+                    }`}
                   style={{
                     imageRendering: "pixelated",
                     transform: showForeignTravelerDialogue && travelerTalkFrame === 1
@@ -2227,18 +2231,18 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
             {/* Animated Shopkeeper on the right stall */}
             <div
               className="absolute pointer-events-none z-10"
-              style={{ 
-                left: "82%", 
-                top: "85%", 
+              style={{
+                left: "82%",
+                top: "85%",
                 transform: "translate(-50%, -100%)",
                 animation: "wiggle_shopkeeper 3s ease-in-out infinite",
                 transformOrigin: "bottom center"
               }}
             >
-              <img 
-                src="/trader_pots_transparent.png" 
-                alt="Shopkeeper" 
-                className="w-40 h-auto drop-shadow-xl" 
+              <img
+                src="/trader_pots_transparent.png"
+                alt="Shopkeeper"
+                className="w-40 h-auto drop-shadow-xl"
               />
             </div>
 
@@ -2249,22 +2253,22 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
               const gY = gX > 25 ? 96 : 80 + ((gX - 10) / 15) * 16;
               // Scale: 1.0 at foreground (y=96), 0.6 at background (y=80)
               const gScale = 0.6 + ((gY - 80) / 16) * 0.4;
-              
+
               return (
                 <div
                   className="absolute transform z-10 cursor-pointer hover:brightness-125 transition-all"
-                  style={{ 
-                    left: `${gX}%`, 
-                    top: `${gY}%`, 
-                    transform: `translate(-50%, -100%) scale(${guardFacingLeft ? -gScale : gScale}, ${gScale})` 
+                  style={{
+                    left: `${gX}%`,
+                    top: `${gY}%`,
+                    transform: `translate(-50%, -100%) scale(${guardFacingLeft ? -gScale : gScale}, ${gScale})`
                   }}
                   onClick={() => setShowGuardDialogue(true)}
                   title="Speak to Royal Guard"
                 >
-                  <img 
-                    src={`/guard_anim_${guardFrame}.png`} 
-                    alt="Vijayanagara Guard" 
-                    className="w-28 h-auto drop-shadow-[0_10px_8px_rgba(0,0,0,0.5)]" 
+                  <img
+                    src={`/guard_anim_${guardFrame}.png`}
+                    alt="Vijayanagara Guard"
+                    className="w-28 h-auto drop-shadow-[0_10px_8px_rgba(0,0,0,0.5)]"
                     style={{ imageRendering: 'pixelated' }}
                   />
                 </div>
@@ -2638,20 +2642,20 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
 
             {/* --- COURTYARD PATROL GUARDS (4 INDEPENDENT SQUADS, NEVER OVERLAPPING) --- */}
             {/* Squad A: Left Courtyard Patrol */}
-            <PedestrianNPC id="guard_m1" frames={["/guard_anim_1.png", "/guard_anim_2.png", "/guard_anim_3.png"]} path={[{x: 8, y: 76}, {x: 18, y: 76}]} speed={3.0} scale={0.8} loop={true} startDelay={0} />
-            <PedestrianNPC id="guard_m2" frames={["/guard_anim_1.png", "/guard_anim_2.png", "/guard_anim_3.png"]} path={[{x: 10, y: 74}, {x: 20, y: 74}]} speed={3.0} scale={0.8} loop={true} startDelay={0} />
+            <PedestrianNPC id="guard_m1" frames={["/guard_anim_1.png", "/guard_anim_2.png", "/guard_anim_3.png"]} path={[{ x: 8, y: 76 }, { x: 18, y: 76 }]} speed={3.0} scale={0.8} loop={true} startDelay={0} />
+            <PedestrianNPC id="guard_m2" frames={["/guard_anim_1.png", "/guard_anim_2.png", "/guard_anim_3.png"]} path={[{ x: 10, y: 74 }, { x: 20, y: 74 }]} speed={3.0} scale={0.8} loop={true} startDelay={0} />
 
             {/* Squad B: Lower Left Gateway Patrol */}
-            <PedestrianNPC id="guard_m3" frames={["/guard_anim_1.png", "/guard_anim_2.png", "/guard_anim_3.png"]} path={[{x: 12, y: 92}, {x: 24, y: 92}]} speed={3.0} scale={0.8} loop={true} startDelay={0} />
-            <PedestrianNPC id="guard_m4" frames={["/guard_anim_1.png", "/guard_anim_2.png", "/guard_anim_3.png"]} path={[{x: 14, y: 90}, {x: 26, y: 90}]} speed={3.0} scale={0.8} loop={true} startDelay={0} />
+            <PedestrianNPC id="guard_m3" frames={["/guard_anim_1.png", "/guard_anim_2.png", "/guard_anim_3.png"]} path={[{ x: 12, y: 92 }, { x: 24, y: 92 }]} speed={3.0} scale={0.8} loop={true} startDelay={0} />
+            <PedestrianNPC id="guard_m4" frames={["/guard_anim_1.png", "/guard_anim_2.png", "/guard_anim_3.png"]} path={[{ x: 14, y: 90 }, { x: 26, y: 90 }]} speed={3.0} scale={0.8} loop={true} startDelay={0} />
 
             {/* Squad C: Lower Right Gateway Patrol */}
-            <PedestrianNPC id="guard_m5" frames={["/guard_anim_1.png", "/guard_anim_2.png", "/guard_anim_3.png"]} path={[{x: 74, y: 92}, {x: 86, y: 92}]} speed={3.0} scale={0.8} loop={true} startDelay={0} />
-            <PedestrianNPC id="guard_m6" frames={["/guard_anim_1.png", "/guard_anim_2.png", "/guard_anim_3.png"]} path={[{x: 76, y: 90}, {x: 88, y: 90}]} speed={3.0} scale={0.8} loop={true} startDelay={0} />
+            <PedestrianNPC id="guard_m5" frames={["/guard_anim_1.png", "/guard_anim_2.png", "/guard_anim_3.png"]} path={[{ x: 74, y: 92 }, { x: 86, y: 92 }]} speed={3.0} scale={0.8} loop={true} startDelay={0} />
+            <PedestrianNPC id="guard_m6" frames={["/guard_anim_1.png", "/guard_anim_2.png", "/guard_anim_3.png"]} path={[{ x: 76, y: 90 }, { x: 88, y: 90 }]} speed={3.0} scale={0.8} loop={true} startDelay={0} />
 
             {/* Squad D: Right Courtyard Patrol */}
-            <PedestrianNPC id="guard_m7" frames={["/guard_anim_1.png", "/guard_anim_2.png", "/guard_anim_3.png"]} path={[{x: 82, y: 76}, {x: 92, y: 76}]} speed={3.0} scale={0.8} loop={true} startDelay={0} />
-            <PedestrianNPC id="guard_m8" frames={["/guard_anim_1.png", "/guard_anim_2.png", "/guard_anim_3.png"]} path={[{x: 84, y: 74}, {x: 94, y: 74}]} speed={3.0} scale={0.8} loop={true} startDelay={0} />
+            <PedestrianNPC id="guard_m7" frames={["/guard_anim_1.png", "/guard_anim_2.png", "/guard_anim_3.png"]} path={[{ x: 82, y: 76 }, { x: 92, y: 76 }]} speed={3.0} scale={0.8} loop={true} startDelay={0} />
+            <PedestrianNPC id="guard_m8" frames={["/guard_anim_1.png", "/guard_anim_2.png", "/guard_anim_3.png"]} path={[{ x: 84, y: 74 }, { x: 94, y: 74 }]} speed={3.0} scale={0.8} loop={true} startDelay={0} />
 
             <audio
               ref={mahanavamiAudioRef}
@@ -2662,10 +2666,10 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
               muted={isMusicMuted}
               className="hidden pointer-events-none"
             />
-            <PedestrianNPC id="royal_elephant_1" frames={["/royal_elephant_1.png", "/royal_elephant_2.png"]} path={[{x: 5, y: 60}]} speed={0} scale={2.5} circular={true} startDelay={0} animSpeed={800} />
-            <PedestrianNPC id="royal_elephant_2" frames={["/royal_elephant_1.png", "/royal_elephant_2.png"]} path={[{x: 26, y: 48}]} speed={0} scale={2.5} circular={true} startDelay={800} animSpeed={800} />
-            <PedestrianNPC id="dancer_w1" frames={["/kuchipudi_1.png", "/kuchipudi_2.png", "/kuchipudi_3.png", "/kuchipudi_4.png"]} path={[{x: 82, y: 60}]} speed={0} scale={2.0} circular={true} startDelay={0} animSpeed={400} />
-            <PedestrianNPC id="dancer_w2" frames={["/kuchipudi_1.png", "/kuchipudi_2.png", "/kuchipudi_3.png", "/kuchipudi_4.png"]} path={[{x: 88, y: 60}]} speed={0} scale={2.0} circular={true} startDelay={300} animSpeed={400} />
+            <PedestrianNPC id="royal_elephant_1" frames={["/royal_elephant_1.png", "/royal_elephant_2.png"]} path={[{ x: 5, y: 60 }]} speed={0} scale={2.5} circular={true} startDelay={0} animSpeed={800} />
+            <PedestrianNPC id="royal_elephant_2" frames={["/royal_elephant_1.png", "/royal_elephant_2.png"]} path={[{ x: 26, y: 48 }]} speed={0} scale={2.5} circular={true} startDelay={800} animSpeed={800} />
+            <PedestrianNPC id="dancer_w1" frames={["/kuchipudi_1.png", "/kuchipudi_2.png", "/kuchipudi_3.png", "/kuchipudi_4.png"]} path={[{ x: 82, y: 60 }]} speed={0} scale={2.0} circular={true} startDelay={0} animSpeed={400} />
+            <PedestrianNPC id="dancer_w2" frames={["/kuchipudi_1.png", "/kuchipudi_2.png", "/kuchipudi_3.png", "/kuchipudi_4.png"]} path={[{ x: 88, y: 60 }]} speed={0} scale={2.0} circular={true} startDelay={300} animSpeed={400} />
 
             {/* --- CROWD CITIZENS STANDING DOWN ON THE GROUND FLOOR (LEFT GROUP) --- */}
             <div
@@ -2783,7 +2787,7 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
           </>
         )}
 
-          {/* --- STAGE 4 SCENE 2: PUSHKARANI CLOSING REFLECTION HOTSPOTS --- */}
+        {/* --- STAGE 4 SCENE 2: PUSHKARANI CLOSING REFLECTION HOTSPOTS --- */}
         {scene === "closing_reflection" && (
           <>
             {/* Keeper of Memory Elder NPC (x: 35%, y: 68%) */}
@@ -2866,9 +2870,9 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
 
           // Mode 1: ✨ Glowing (Only for major hidden secrets when nearby)
           const isGlowing = (scene === "toymaker_stall" && shoeSequenceState === "genie_activating") ||
-                            (scene === "musical_pillars") ||
-                            (scene === "stone_chariot_entry");
-                            
+            (scene === "musical_pillars") ||
+            (scene === "stone_chariot_entry");
+
           const isGenieHinting = scene === "toymaker_stall" && shoeSequenceState === "genie_hint";
 
           // Move the Genie specifically to the hidden secret location to point it out clearly!
@@ -2926,8 +2930,8 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
                   speechText = (shoeSequenceState === "genie_activating" || shoeSequenceState === "genie_hint" || shoeSequenceState === "completed")
                     ? "Mere akka, the given person we are finding is a time traveler. We have to go in our time machine to find this guy."
                     : hasFirstLedgerFragment
-                    ? "You found the first ledger fragment! The merchant hid key records inside these wooden toys."
-                    : "Check these wooden Channapatna toys closely! The missing merchant hid a secret clue inside one of them.";
+                      ? "You found the first ledger fragment! The merchant hid key records inside these wooden toys."
+                      : "Check these wooden Channapatna toys closely! The missing merchant hid a secret clue inside one of them.";
                   customOptions = [
                     { id: 1, text: "How are Channapatna toys made?" },
                     { id: 2, text: "What does the first fragment say?" }
@@ -2936,8 +2940,8 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
                   speechText = scene === "stone_chariot_entry"
                     ? "✨ Did you know? The wheels of this Stone Chariot could once spin! They were reportedly able to rotate, and were fixed in place later to protect the structure. Incredible craftsmanship from 1540 AD!"
                     : isMusicalPillarsComplete
-                    ? "Great job! The musical pillars sang their notes and revealed the second fragment. We are close to the truth!"
-                    : "✨ Did you know? The musical pillars here can play around 81 different instruments! Each pillar, when struck, produces a unique musical note.";
+                      ? "Great job! The musical pillars sang their notes and revealed the second fragment. We are close to the truth!"
+                      : "✨ Did you know? The musical pillars here can play around 81 different instruments! Each pillar, when struck, produces a unique musical note.";
                   customOptions = [
                     { id: 1, text: "How do musical pillars work?" },
                     { id: 2, text: "Who was Krishnadevaraya?" }
@@ -3005,23 +3009,22 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
                 mode === "glowing"
                   ? "✨ Jolly Bhai (Special Story Secret)"
                   : mode === "shaking"
-                  ? "💥 Jolly Bhai (Clue Nearby!)"
-                  : "🧞 Jolly Bhai (Genie Guide - Click for Story)"
+                    ? "💥 Jolly Bhai (Clue Nearby!)"
+                    : "🧞 Jolly Bhai (Genie Guide - Click for Story)"
               }
             >
               <div className={`relative ${mode === "shaking" ? "animate-crazy-shake" : mode === "glowing" ? "animate-celestial-glow" : "animate-bounce"}`} style={mode === "normal" && !showJollyDialogue ? { animationDuration: '3.5s' } : undefined}>
                 <img
                   src="/genie_rajasthani_transparent.png"
                   alt="Jolly Bhai Genie"
-                  className={`w-24 h-24 md:w-28 md:h-28 object-contain transition-all group-hover:scale-110 drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] ${
-                    mode === "glowing" ? "filter drop-shadow-[0_0_25px_rgba(251,191,36,1)] brightness-125" : ""
-                  }`}
+                  className={`w-24 h-24 md:w-28 md:h-28 object-contain transition-all group-hover:scale-110 drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] ${mode === "glowing" ? "filter drop-shadow-[0_0_25px_rgba(251,191,36,1)] brightness-125" : ""
+                    }`}
                   style={{
                     imageRendering: "pixelated",
                     transform: facingLeft ? "scaleX(1)" : "scaleX(-1)",
                   }}
                 />
-                
+
                 {!showJollyDialogue && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 border-2 border-black rounded-full px-2.5 py-0.5 shadow-[2px_2px_0_0_rgba(0,0,0,1)] text-[9.5px] font-black whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity bg-[#fff9ea] text-black flex items-center gap-1 pointer-events-none">
                     {mode === "glowing" && <span>✨ Secret Lore</span>}
@@ -3034,38 +3037,38 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
           );
         })()}
 
-          {/* --- UNCLE COMPANION NPC --- */}
-          {scene === "anegundi_river_crossing" && !hasRecruitedHistorian && (
-            <div
-              className="absolute transform -translate-x-1/2 -translate-y-[100%] flex flex-col items-center z-10"
-              style={{ left: `${unclePos.x}%`, top: `${unclePos.y}%` }}
-            >
-              {isNearUncle && (
-                <div className="mb-2 bg-[#1a1714]/90 border-2 border-[#d4a359] text-[#f6ede0] px-3 py-1 rounded-lg text-xs font-serif shadow-[0_4px_15px_rgba(0,0,0,0.8)] animate-bounce flex items-center gap-1.5 whitespace-nowrap">
-                  <kbd className="inline-flex items-center justify-center min-w-[18px] h-[18px] bg-[#2b2520] border border-[#d4a359] text-[#d4a359] px-1 rounded text-[10px] font-mono font-bold shadow-[0_1px_0_1px_rgba(0,0,0,0.8)]">E</kbd>
-                  <span>Talk to Friend</span>
-                </div>
-              )}
-              <img
-                src="/uncle_companion.png"
-                alt="Uncle Companion"
-                className="w-20 h-28 object-contain object-bottom drop-shadow-[0_8px_12px_rgba(0,0,0,0.9)] cursor-pointer hover:drop-shadow-[0_8px_15px_rgba(212,163,89,0.8)] transition-all"
-                style={{
-                  transform: `scale(${depthScale})`,
-                  imageRendering: "pixelated",
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 come here seeking to understand the tragic fall of such a magnificent empire");
-                  setUncleOptions([
-                    { id: 1, text: "Let us seek the truth together." }
-                  ]);
-                  if (typeof soundFx.playDialogueOpen === "function") soundFx.playDialogueOpen();
-                  setShowUncleDialogue(true);
-                }}
-              />
-            </div>
-          )}
+        {/* --- UNCLE COMPANION NPC --- */}
+        {scene === "anegundi_river_crossing" && !hasRecruitedHistorian && (
+          <div
+            className="absolute transform -translate-x-1/2 -translate-y-[100%] flex flex-col items-center z-10"
+            style={{ left: `${unclePos.x}%`, top: `${unclePos.y}%` }}
+          >
+            {isNearUncle && (
+              <div className="mb-2 bg-[#1a1714]/90 border-2 border-[#d4a359] text-[#f6ede0] px-3 py-1 rounded-lg text-xs font-serif shadow-[0_4px_15px_rgba(0,0,0,0.8)] animate-bounce flex items-center gap-1.5 whitespace-nowrap">
+                <kbd className="inline-flex items-center justify-center min-w-[18px] h-[18px] bg-[#2b2520] border border-[#d4a359] text-[#d4a359] px-1 rounded text-[10px] font-mono font-bold shadow-[0_1px_0_1px_rgba(0,0,0,0.8)]">E</kbd>
+                <span>Talk to Friend</span>
+              </div>
+            )}
+            <img
+              src="/uncle_companion.png"
+              alt="Uncle Companion"
+              className="w-20 h-28 object-contain object-bottom drop-shadow-[0_8px_12px_rgba(0,0,0,0.9)] cursor-pointer hover:drop-shadow-[0_8px_15px_rgba(212,163,89,0.8)] transition-all"
+              style={{
+                transform: `scale(${depthScale})`,
+                imageRendering: "pixelated",
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 come here seeking to understand the tragic fall of such a magnificent empire");
+                setUncleOptions([
+                  { id: 1, text: "Let us seek the truth together." }
+                ]);
+                if (typeof soundFx.playDialogueOpen === "function") soundFx.playDialogueOpen();
+                setShowUncleDialogue(true);
+              }}
+            />
+          </div>
+        )}
 
         {/* --- UNCLE COMPANION FOLLOWER --- */}
         <UncleFollower
@@ -3080,7 +3083,7 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
           }}
         />
 
-          {/* --- OPENING ATMOSPHERE FLOATING BANNERS --- */}
+        {/* --- OPENING ATMOSPHERE FLOATING BANNERS --- */}
         {showOpeningAtmosphere && scene === "anegundi_river_crossing" && (
           <div className="absolute top-24 left-1/2 transform -translate-x-1/2 z-30 bg-[#1a1714]/95 border-2 border-[#d4a359] px-6 py-3 rounded-2xl shadow-[0_4px_25px_rgba(0,0,0,0.85)] max-w-lg text-center animate-fadeIn">
             <div className="text-[10px] font-mono text-[#d4a359] uppercase tracking-[0.25em] mb-1">
@@ -3146,16 +3149,16 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
               isCampaignComplete
                 ? "Campaign Complete: Vijayanagara Legacy Preserved across stone and memory."
                 : scene === "toymaker_stall" && shoeSequenceState === "completed"
-                ? "Travel to another time period and uncover the time traveller's connection to the Vijayanagara Empire."
-                : scene === "musical_pillars" && musicalPillarsSequenceState === "completed"
-                ? "Ledger I recovered. Continue the investigation."
-                : isStage3Complete && stage === 3
-                ? "Stage 3 Complete! Follow the road to Mahanavami Dibba (Stage 4)."
-                : isStage2Complete && stage === 2
-                ? "Stage 2 Complete! Travel along the Procession Road to Vittala Temple (Stage 3)."
-                : isStage1Complete && stage === 1
-                ? "Stage 1 Complete! Board the coracle ferry to cross into Hampi Bazaar (Stage 2)."
-                : currentSceneConfig.defaultObjective
+                  ? "Travel to another time period and uncover the time traveller's connection to the Vijayanagara Empire."
+                  : scene === "musical_pillars" && musicalPillarsSequenceState === "completed"
+                    ? "Ledger I recovered. Continue the investigation."
+                    : isStage3Complete && stage === 3
+                      ? "Stage 3 Complete! Follow the road to Mahanavami Dibba (Stage 4)."
+                      : isStage2Complete && stage === 2
+                        ? "Stage 2 Complete! Travel along the Procession Road to Vittala Temple (Stage 3)."
+                        : isStage1Complete && stage === 1
+                          ? "Stage 1 Complete! Board the coracle ferry to cross into Hampi Bazaar (Stage 2)."
+                          : currentSceneConfig.defaultObjective
             }
             fragmentsCollectedCount={collectedFragments.length}
             unlockedJournalCount={unlockedJournalEntries.length}
@@ -3210,7 +3213,7 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
         {showTimeCoinUnlockModal && (
           <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/85 backdrop-blur-md pointer-events-auto">
             <audio autoPlay loop src="https://www.myinstants.com/media/sounds/subway-surfers-theme-song.mp3" />
-            
+
             {/* Background Glow Effect */}
             <div className="absolute w-[500px] h-[500px] bg-[radial-gradient(circle,_rgba(212,163,89,0.3)_0%,_transparent_70%)] pointer-events-none animate-pulse"></div>
 
@@ -3243,7 +3246,7 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
                   UNLOCKED
                 </div>
               </div>
-              
+
               <button
                 className="w-full py-3.5 bg-gradient-to-r from-[#d4a359] via-[#e5b971] to-[#b38645] hover:from-[#e5b971] hover:to-[#c69a57] text-[#141210] font-bold font-serif uppercase tracking-widest rounded-xl shadow-[0_4px_20px_rgba(212,163,89,0.4)] transition-all transform hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
                 onClick={() => {
@@ -3348,19 +3351,19 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
         {/* --- KIDNAP CUTSCENE --- */}
         {showKidnapCutscene && (
           <div className="fixed inset-0 z-[100] bg-black animate-fadeIn overflow-hidden flex flex-col items-center justify-end pb-20 px-8 text-center">
-            <img 
-              src="/kidnap_scene.jpg" 
-              alt="Kidnap" 
-              className="absolute inset-0 w-full h-full object-cover opacity-60" 
+            <img
+              src="/kidnap_scene.jpg"
+              alt="Kidnap"
+              className="absolute inset-0 w-full h-full object-cover opacity-60"
             />
-            
+
             {/* Gradient overlay to make text readable at bottom */}
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent pointer-events-none" />
-            
+
             <div className="relative z-10 flex flex-col items-center max-w-4xl mx-auto w-full">
               <div className="text-[#e5b56a] uppercase tracking-[0.3em] font-mono text-sm font-bold mb-4 drop-shadow-[0_2px_4px_rgba(0,0,0,1)]">
                 Urgent Warning
-                <audio id="kidnap-warning" src="/kidnap_warning_sarvam.wav" onCanPlay={(e) => { e.currentTarget.play().catch(() => {}); }} />
+                <audio id="kidnap-warning" src="/kidnap_warning_sarvam.wav" onCanPlay={(e) => { e.currentTarget.play().catch(() => { }); }} />
               </div>
               <h2 className="text-3xl md:text-5xl font-serif font-bold text-white mb-6 drop-shadow-[0_4px_10px_rgba(0,0,0,1)]">
                 While you were busy in your business, your friend was kidnapped!
@@ -3368,13 +3371,13 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
               <p className="text-[#f6ede0] text-xl mb-12 drop-shadow-[0_2px_4px_rgba(0,0,0,1)]">
                 Rescue him before he gets killed!
               </p>
-              
+
               <button
                 onClick={() => {
                   setShowKidnapCutscene(false);
                   stopNarration();
                   dispatch(setIsUncleKidnapped(true));
-                  
+
                   void playNarration(
                     "Find your friend. Ask the traders out here, they might give you a clue.",
                     { audioUrl: "/post_kidnap_hint_sarvam.wav" }
@@ -3412,13 +3415,13 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
               historical_events: "Performance at the Ranga Mandapa"
             }}
             dialogueText={
-              raghavendraTopic === "king" 
+              raghavendraTopic === "king"
                 ? "Krishnadevaraya led our empire to its golden age. He was a brave leader, a fine poet, and a great patron of scholars and artists."
                 : raghavendraTopic === "chariot"
-                ? "This Garuda shrine is carved from granite with turning stone wheels. Travelers from all lands marvel at its beauty."
-                : raghavendraTopic === "pillars"
-                ? "Each pillar cluster in the Ranga Mandapa is carved from solid stone. When tapped gently, they ring out musical notes. Test them yourself!"
-                : "You have found the second ledger fragment. Ramayya hid the final part at Mahanavami Dibba. Danger approaches our borders in 1565. Your mission is to protect the memory and culture of our people."
+                  ? "This Garuda shrine is carved from granite with turning stone wheels. Travelers from all lands marvel at its beauty."
+                  : raghavendraTopic === "pillars"
+                    ? "Each pillar cluster in the Ranga Mandapa is carved from solid stone. When tapped gently, they ring out musical notes. Test them yourself!"
+                    : "You have found the second ledger fragment. Ramayya hid the final part at Mahanavami Dibba. Danger approaches our borders in 1565. Your mission is to protect the memory and culture of our people."
             }
             isSpeaking={true}
             options={[
@@ -3469,10 +3472,10 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
               dialogueTopic === "intro"
                 ? "Welcome to Anegundi. This town stands beside the Tungabhadra River. It is an important place in Vijayanagara's history. Before you travel south, let us talk. A great empire will soon rise across the river. I can also teach you a game called Chowka Bara."
                 : dialogueTopic === "founders"
-                ? "Harihara and Bukka founded Vijayanagara in 1336. The two brothers wanted to protect our culture, arts, and trade. They built a strong and united kingdom."
-                : dialogueTopic === "region"
-                ? "These huge granite rocks and the river protect us like a natural fort. Enemy armies cannot enter easily. The river valley also gives good soil and water."
-                : "Kings and armies pass away, but knowledge and culture last forever. I guided the founders to build temples, support learning, and protect justice."
+                  ? "Harihara and Bukka founded Vijayanagara in 1336. The two brothers wanted to protect our culture, arts, and trade. They built a strong and united kingdom."
+                  : dialogueTopic === "region"
+                    ? "These huge granite rocks and the river protect us like a natural fort. Enemy armies cannot enter easily. The river valley also gives good soil and water."
+                    : "Kings and armies pass away, but knowledge and culture last forever. I guided the founders to build temples, support learning, and protect justice."
             }
             isSpeaking={true}
             options={[
@@ -3522,8 +3525,8 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
               gemDialogueTopic === "gems"
                 ? "Welcome, traveler! Nowhere under heaven will you behold wealth like ours. We measure diamonds from Kollur, pearls from the Persian Gulf, and Ceylon rubies by the dry measure like sesame seeds! Ask me what you wish of our commerce, or of the strange rumors stirring our market colonnades."
                 : gemDialogueTopic === "rumor"
-                ? "Ramayya the Scribe-Merchant managed royal accounts. He feared our records might be lost one day, so he hid three ledger fragments. He left the first clue with his friend Master Kallappa, the toymaker."
-                : "Ramayya believed gold and stone fade over time, but written records and culture last forever. Inspect Kallappa's wooden toys to learn more."
+                  ? "Ramayya the Scribe-Merchant managed royal accounts. He feared our records might be lost one day, so he hid three ledger fragments. He left the first clue with his friend Master Kallappa, the toymaker."
+                  : "Ramayya believed gold and stone fade over time, but written records and culture last forever. Inspect Kallappa's wooden toys to learn more."
             }
             isSpeaking={true}
             options={[
@@ -3687,7 +3690,7 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
                     stopAllCharacterVoice();
                     setShowBlessingCutscene(false);
                     setShowOarUnlockModal(true);
-                    
+
                     soundFx.playItemUnlock();
                   }}
                   className="bg-gradient-to-r from-[#8b6528] to-[#d4a359] hover:from-[#a07430] hover:to-[#e5b56a] text-[#141210] font-serif font-bold px-8 py-3 rounded-xl shadow-lg transition-all cursor-pointer text-xs uppercase tracking-wider"
@@ -3703,26 +3706,26 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
         {showShoeUnlockModal && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-md animate-fadeIn" style={{ zIndex: 9999 }}>
             <div className="absolute inset-0 bg-white animate-flashWhite z-10" />
-            
+
             <div className="relative aspect-video w-[90vw] max-w-5xl rounded-2xl border-4 border-[#d4a359] overflow-hidden shadow-[0_0_80px_rgba(212,163,89,0.7)] flex flex-col items-center justify-center z-20">
               {/* Background Burst */}
-              <img 
-                src="/unlock_bg.png" 
-                alt="Unlock Burst" 
-                className="absolute inset-0 w-full h-full object-cover opacity-90 scale-150 pointer-events-none" 
+              <img
+                src="/unlock_bg.png"
+                alt="Unlock Burst"
+                className="absolute inset-0 w-full h-full object-cover opacity-90 scale-150 pointer-events-none"
               />
-              
+
               {/* Content */}
               <div className="relative z-10 flex flex-col items-center justify-center w-full h-full p-8">
                 <h2 className="text-3xl md:text-5xl font-serif font-bold text-white mb-6 drop-shadow-[0_4px_10px_rgba(0,0,0,0.9)] uppercase tracking-widest text-center">
                   Clue Discovered: The Time Traveller's Shoe
                 </h2>
-                <img 
-                  src="/sneaker_clue.png" 
-                  alt="Modern Sneaker Shoe" 
+                <img
+                  src="/sneaker_clue.png"
+                  alt="Modern Sneaker Shoe"
                   className="w-48 h-48 md:w-64 md:h-64 object-contain drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)] hover:scale-110 transition-transform duration-500 mb-8"
                 />
-                
+
                 {/* Continue Button */}
                 <button
                   onClick={() => {
@@ -3730,26 +3733,26 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
                     // Move to genie activating
                     setShoeSequenceState("genie_activating");
                     if (typeof soundFx.playSelect === "function") soundFx.playSelect();
-                    
+
                     setTimeout(() => {
-                       setShoeSequenceState("genie_hint");
-                       // Automatically trigger Genie Dialogue instead of invisible narrator
-                       setJollySpeechText("Mere akka, the given person we are finding is a time traveler. We have to go in our time machine to find this guy.");
-                       setJollyOptions([
-                         { id: 1, text: "Let's find the time machine!" }
-                       ]);
-                       setShowJollyDialogue(true);
-                       
-                       stopAllCharacterVoice();
-                       void playCharacterDialogue({
-                          character: "jolly",
-                          text: "Mere akka, the given person we are finding is a time traveler. We have to go in our time machine to find this guy.",
-                          onEnd: () => {}
-                       });
-                       
-                       setTimeout(() => {
-                           setShoeSequenceState("completed");
-                       }, 7000);
+                      setShoeSequenceState("genie_hint");
+                      // Automatically trigger Genie Dialogue instead of invisible narrator
+                      setJollySpeechText("Mere akka, the given person we are finding is a time traveler. We have to go in our time machine to find this guy.");
+                      setJollyOptions([
+                        { id: 1, text: "Let's find the time machine!" }
+                      ]);
+                      setShowJollyDialogue(true);
+
+                      stopAllCharacterVoice();
+                      void playCharacterDialogue({
+                        character: "jolly",
+                        text: "Mere akka, the given person we are finding is a time traveler. We have to go in our time machine to find this guy.",
+                        onEnd: () => { }
+                      });
+
+                      setTimeout(() => {
+                        setShoeSequenceState("completed");
+                      }, 7000);
                     }, 500);
                   }}
                   className="bg-white/10 hover:bg-white/20 border-2 border-white/50 text-white font-serif font-bold px-12 py-4 rounded-full shadow-lg transition-all cursor-pointer text-lg tracking-[0.2em] backdrop-blur-sm"
@@ -3765,26 +3768,26 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
         {showOarUnlockModal && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-md animate-fadeIn" style={{ zIndex: 9999 }}>
             <div className="absolute inset-0 bg-white animate-flashWhite z-10" />
-            
+
             <div className="relative aspect-video w-[90vw] max-w-5xl rounded-2xl border-4 border-[#d4a359] overflow-hidden shadow-[0_0_80px_rgba(212,163,89,0.7)] flex flex-col items-center justify-center z-20">
               {/* Background Burst */}
-              <img 
-                src="/unlock_bg.png" 
-                alt="Unlock Burst" 
-                className="absolute inset-0 w-full h-full object-cover opacity-90 scale-150 pointer-events-none" 
+              <img
+                src="/unlock_bg.png"
+                alt="Unlock Burst"
+                className="absolute inset-0 w-full h-full object-cover opacity-90 scale-150 pointer-events-none"
               />
-              
+
               {/* Content */}
               <div className="relative z-10 flex flex-col items-center justify-center w-full h-full p-8 bg-black/20">
                 <h2 className="text-3xl md:text-5xl font-serif font-bold text-white mb-6 drop-shadow-[0_4px_10px_rgba(0,0,0,0.9)] uppercase tracking-widest text-center">
                   Unlocked the wooden oar to row to Hampi
                 </h2>
-                <img 
-                  src="/wooden_oar.png" 
-                  alt="Wooden Oar" 
-                  className="w-48 h-48 md:w-64 md:h-64 object-contain drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)] hover:scale-110 transition-transform duration-500 mb-8" 
+                <img
+                  src="/wooden_oar.png"
+                  alt="Wooden Oar"
+                  className="w-48 h-48 md:w-64 md:h-64 object-contain drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)] hover:scale-110 transition-transform duration-500 mb-8"
                 />
-                
+
                 {/* Continue Button */}
                 <button
                   onClick={() => {
@@ -4242,7 +4245,7 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
 
         {/* --- JOLLY BHAI DIALOGUE MODAL --- */}
         {showJollyDialogue && jollyDialogueScene === scene && (
-          <DialoguePanel 
+          <DialoguePanel
             sceneId={jollyDialogueScene || undefined}
             currentSceneId={scene}
             characterName="Jolly Bhai"
@@ -4252,15 +4255,15 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
               current_year: stage === 1 ? 1336 : stage === 2 ? 1520 : stage === 3 ? 1540 : 1565,
               era: "Vijayanagara Empire",
               location: scene === "anegundi_river_crossing" ? "Anegundi - Tungabhadra River Bank" :
-                        scene === "anegundi_old_fort" ? "Anegundi - Old Fort Ruins" :
-                        scene === "hampi_bazaar_entry" ? "Hampi Bazaar - Virupaksha Car Street" :
-                        scene === "gem_traders_row" ? "Hampi Bazaar - Gem Traders' Row" :
-                        scene === "toymaker_stall" ? "Hampi Bazaar - Toy-Maker's Stall" :
+                scene === "anegundi_old_fort" ? "Anegundi - Old Fort Ruins" :
+                  scene === "hampi_bazaar_entry" ? "Hampi Bazaar - Virupaksha Car Street" :
+                    scene === "gem_traders_row" ? "Hampi Bazaar - Gem Traders' Row" :
+                      scene === "toymaker_stall" ? "Hampi Bazaar - Toy-Maker's Stall" :
                         scene === "stone_chariot_entry" ? "Vittala Temple - Stone Chariot Courtyard" :
-                        scene === "musical_pillars" ? "Vittala Temple - Musical Pillars Mandapa" :
-                        scene === "hazara_rama_walls" ? "Hazara Rama Temple Carvings" :
-                        scene === "mahanavami_celebration" ? "Mahanavami Dibba Platform" :
-                        "Vijayanagara Empire",
+                          scene === "musical_pillars" ? "Vittala Temple - Musical Pillars Mandapa" :
+                            scene === "hazara_rama_walls" ? "Hazara Rama Temple Carvings" :
+                              scene === "mahanavami_celebration" ? "Mahanavami Dibba Platform" :
+                                "Vijayanagara Empire",
               ruler: "Emperor Krishnadevaraya / Rama Raya",
               nearby_monuments: "Vittala Temple, Virupaksha Temple, Stone Chariot, Hazara Rama, Mahanavami Dibba",
               historical_events: "Founding of Vijayanagara (1336 AD), Golden Age under Krishnadevaraya, Battle of Talikota (1565 AD)"
@@ -4274,22 +4277,22 @@ setUncleSpeechText("Hello, I'm Raju, a time traveller from 2026 who came here se
               jollyOptions.length > 0
                 ? jollyOptions
                 : [
-                    { id: 1, text: "How was Vijayanagara founded?" },
-                    { id: 2, text: "Why was Hampi Bazaar famous?" },
-                    { id: 3, text: "How do musical pillars work?" }
-                  ]
+                  { id: 1, text: "How was Vijayanagara founded?" },
+                  { id: 2, text: "Why was Hampi Bazaar famous?" },
+                  { id: 3, text: "How do musical pillars work?" }
+                ]
             }
             onOptionSelect={() => {
               if (typeof soundFx.playSelect === "function") soundFx.playSelect();
               stopAllCharacterVoice();
               setShowJollyDialogue(false);
-    setShowUncleDialogue(false);
+              setShowUncleDialogue(false);
               setHeardClueScenes((prev) => (prev.includes(scene) ? prev : [...prev, scene]));
             }}
             onClose={() => {
               stopAllCharacterVoice();
               setShowJollyDialogue(false);
-    setShowUncleDialogue(false);
+              setShowUncleDialogue(false);
               setHeardClueScenes((prev) => (prev.includes(scene) ? prev : [...prev, scene]));
             }}
           />
